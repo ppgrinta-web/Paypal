@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Ultra-Modifiable</title>
+    <style>
+        :root {
+            --paypal-blue: #003087;
+            --paypal-light-blue: #0070ba;
+            --bg-gray: #f5f7fa;
+            --text-dark: #121212;
+            --text-gray: #677179;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-gray);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            color: var(--text-dark);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            background: var(--bg-gray);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* --- Éléments éditables --- */
+        [contenteditable="true"] {
+            outline: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        /* --- Navigation --- */
+        .app-top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 20px 5px 20px;
+        }
+
+        .icon-circle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        /* --- Zone de Contenu --- */
+        .content-scroll {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+            margin-bottom: 25px;
+            padding: 20px;
+        }
+
+        /* Solde Principal */
+        .balance-card {
+            padding: 35px 25px;
+            border-radius: 24px;
+        }
+
+        .balance-label {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .editable-amount {
+            font-size: 44px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        /* Activité */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .activity-card {
+            padding: 5px 20px;
+        }
+
+        .transaction {
+            display: flex;
+            align-items: center;
+            padding: 18px 0;
+            border-bottom: 1px solid #f2f4f6;
+        }
+
+        .transaction:last-child { border-bottom: none; }
+
+        .bank-icon, .profile-inits {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-weight: 700;
+            flex-shrink: 0;
+            font-size: 18px;
+        }
+
+        .details { flex-grow: 1; }
+        .details .name { font-weight: 600; font-size: 15px; }
+        .details span { font-size: 12px; color: var(--text-gray); }
+
+        .price { font-weight: 700; font-size: 15px; text-align: right; white-space: nowrap; }
+        .positive { color: #1a881a; }
+
+        /* --- Footer --- */
+        .app-footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0 30px 0;
+            border-top: 1px solid #eee;
+        }
+
+        .footer-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-dark);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .footer-item.active { color: var(--paypal-light-blue); }
+        .iphone-bar {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 130px;
+            height: 5px;
+            background: #000;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="app-top-nav">
+        <div class="icon-circle">
+            <svg width="20" height="14" viewBox="0 0 20 14" fill="none"><path d="M1 1H19M1 7H19M1 13H19" stroke="#0070BA" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div style="display: flex; gap: 12px;">
+            <div class="icon-circle"><svg width="20" height="22" viewBox="0 0 20 22" fill="none"><path d="M18 15V9C18 5.68 15.32 3 12 3H8C4.68 3 2 5.68 2 9V15L0 17V18H20V17L18 15Z" stroke="#0070BA" stroke-width="2"/><path d="M10 21C11.65 21 13 19.65 13 18H7C7 19.65 8.35 21 10 21Z" fill="#0070BA"/></svg></div>
+            <div class="icon-circle"><svg width="18" height="22" viewBox="0 0 18 22" fill="none"><path d="M9 11C11.76 11 14 8.76 14 6C14 3.24 11.76 1 9 1C6.24 1 4 3.24 4 6C4 8.76 6.24 11 9 11Z" stroke="#0070BA" stroke-width="2"/><path d="M1 21C1 17.13 4.13 14 8 14H10C13.86 14 17 17.13 17 21" stroke="#0070BA" stroke-width="2"/></svg></div>
+        </div>
+    </div>
+
+    <div class="content-scroll">
+        <div class="card" style="display: flex; align-items: center; padding: 18px;">
+            <div style="width: 45px; height: 45px; border: 3.5px solid #e0e0e0; border-top: 3.5px solid var(--paypal-light-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; margin-right: 15px;">4/5</div>
+            <div>
+                <div style="font-weight:700; font-size: 16px;">Configurer votre compte</div>
+                <div style="color: var(--text-gray); font-size: 14px;">Vous avez presque terminé.</div>
+            </div>
+        </div>
+
+        <div class="card balance-card">
+            <div class="balance-label">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" width="18"> Solde PayPal
+            </div>
+            <div class="editable-amount" contenteditable="true" spellcheck="false">7230,00 €</div>
+        </div>
+
+        <div class="section-header">
+            <span style="font-weight: 700; font-size: 19px;">Activité récente</span>
+            <span style="color: var(--text-gray); font-size: 15px;">Afficher plus ></span>
+        </div>
+
+        <div class="card activity-card">
+            <div class="transaction">
+                <div class="bank-icon" style="background: #0070ba;">🏦</div>
+                <div class="details">
+                    <div class="name">BforBank</div>
+                    <span>Virement immédiat vers un...</span>
+                </div>
+                <div class="price" contenteditable="true" spellcheck="false">-4380 €</div>
+            </div>
+
+            <div class="transaction">
+                <div class="profile-inits" style="background: #002c8b;">ML</div>
+                <div class="details">
+                    <div class="name" contenteditable="true" spellcheck="false">Nassim Houat</div>
+                    <span>Argent reçu</span>
+                </div>
+                <div class="price positive" contenteditable="true" spellcheck="false">+800 €</div>
+            </div>
+
+            <div class="transaction">
+                <div class="profile-inits" style="background: #002c8b;">ML</div>
+                <div class="details">
+                    <div class="name" contenteditable="true" spellcheck="false">Nassim Houat</div>
+                    <span>Argent reçu</span>
+                </div>
+                <div class="price positive" contenteditable="true" spellcheck="false">+300 €</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-footer">
+        <a href="#" class="footer-item active">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+            Accueil
+        </a>
+        <a href="#" class="footer-item">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#677179" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect></svg>
+            Comptes
+        </a>
+        <a href="#" class="footer-item">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#677179" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+            Envoyer
+        </a>
+        <a href="#" class="footer-item">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#677179" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line></svg>
+            Activité
+        </a>
+        <div class="iphone-bar"></div>
+    </div>
+</div>
+
+</body>
+</html>
